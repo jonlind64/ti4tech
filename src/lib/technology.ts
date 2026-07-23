@@ -1,4 +1,4 @@
-import type { ActiveFilters, TechColor, Technology } from '../types';
+import type { ActiveFilters, TechColor, Technology, TechnologyState } from '../types';
 
 const colorLabels: Record<TechColor, string> = {
   blue: 'Blue',
@@ -42,9 +42,27 @@ export const isResearchable = (technology: Technology, technologies: readonly Te
 
 export const missingPrerequisiteText = (missing: Partial<Record<TechColor, number>>) => {
   const parts = (Object.entries(missing) as [TechColor, number][]).map(
-    ([color, amount]) => `${amount} ${colorLabels[color]}`,
+    ([color, amount]) => `${amount} ${colorLabels[color]}${amount === 1 ? '' : ''}`,
   );
-  return parts.length ? `Missing prerequisites: ${parts.join(', ')}` : 'All prerequisites are met.';
+  if (!parts.length) return 'No missing prerequisites.';
+  return `Missing: ${parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`}`;
+};
+
+export const prerequisiteAriaText = (prerequisites: readonly TechColor[]) => {
+  const counts = prerequisiteCounts(prerequisites);
+  const parts = (Object.entries(counts) as [TechColor, number][])
+    .filter(([, count]) => count > 0)
+    .map(([color, count]) => `${count === 1 ? 'one' : count} ${color === 'blue' ? 'Blue' : color === 'green' ? 'Green' : color === 'yellow' ? 'Yellow' : 'Red'} ${count === 1 ? 'technology' : 'technologies'}`);
+  if (!parts.length) return 'Requires no technologies.';
+  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
+  return `Requires ${list}.`;
+};
+
+export const unlockExplanation = (missing: Partial<Record<TechColor, number>>) => {
+  const steps = (Object.entries(missing) as [TechColor, number][]).map(([color, count]) =>
+    `Research ${count === 1 ? 'one additional' : `${count} additional`} ${colorLabels[color]} ${count === 1 ? 'technology' : 'technologies'}.`,
+  );
+  return steps;
 };
 
 /** Generic tech is always shown. Faction tech is scoped unless an explicit override is enabled. */
@@ -64,9 +82,7 @@ export const matchesTechnologyFilters = (
   technology: Technology,
   filters: ActiveFilters,
   query: string,
-  researchable: boolean,
-  isPlanned: boolean,
-  isResearched: boolean,
+  status: TechnologyState,
   factionLabel: string,
 ) => {
   const searchable = [technology.name, technology.description, technology.unit ?? '', factionLabel].join(' ').toLowerCase();
@@ -75,11 +91,25 @@ export const matchesTechnologyFilters = (
     (!normalizedQuery || searchable.includes(normalizedQuery)) &&
     (!filters.colors.length || (technology.color !== null && filters.colors.includes(technology.color))) &&
     (!filters.unitUpgradesOnly || technology.type === 'unit-upgrade') &&
-    (!filters.researchableOnly || researchable) &&
-    (!filters.plannedOnly || isPlanned) &&
-    (!filters.researchedOnly || isResearched) &&
+    (filters.status === 'all' || filters.status === status) &&
     (filters.showFactionTechnologies || !technology.faction)
   );
+};
+
+export const technologyState = (
+  technology: Technology,
+  technologies: readonly Technology[],
+  researchedIds: readonly string[],
+  plannedOrder: readonly string[],
+): TechnologyState => {
+  if (researchedIds.includes(technology.id)) return 'researched';
+  if (plannedOrder.includes(technology.id)) return 'planned';
+  return isResearchable(technology, technologies, researchedIds) ? 'researchable' : 'locked';
+};
+
+export const filterCount = (filters: ActiveFilters, query: string) => {
+  const booleanCount = [filters.unitUpgradesOnly, !filters.showFactionTechnologies, filters.showAllFactionTechnologies].filter(Boolean).length;
+  return filters.colors.length + booleanCount + (filters.status === 'all' ? 0 : 1) + (query.trim() ? 1 : 0);
 };
 
 export const unlockedBy = (technology: Technology, candidates: readonly Technology[]) =>

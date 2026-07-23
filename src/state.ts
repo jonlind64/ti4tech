@@ -1,25 +1,25 @@
 import { loadState } from './lib/storage';
-import type { ActiveFilters, AppState, TechColor, ThemePreference } from './types';
+import type { ActiveFilters, AppState, TechColor, ThemePreference, ViewMode } from './types';
 
-export const defaultFilters: ActiveFilters = {
+export const defaultFilters = (): ActiveFilters => ({
   colors: [],
   unitUpgradesOnly: false,
-  researchableOnly: false,
-  plannedOnly: false,
-  researchedOnly: false,
+  status: 'all',
   showFactionTechnologies: true,
   showAllFactionTechnologies: false,
-};
+});
 
 export const defaultState = (): AppState => ({
   selectedFaction: null,
   researchedTechnologyIds: [],
   plannedTechnologyIds: [],
   plannedTechnologyOrder: [],
-  activeFilters: defaultFilters,
+  activeFilters: defaultFilters(),
   searchQuery: '',
   themePreference: 'system',
-  descriptionVisibility: true,
+  viewMode: null,
+  technologyGoalId: null,
+  factionSetupPromptedIds: [],
   selectedTechnologyId: null,
 });
 
@@ -29,23 +29,29 @@ export type Action =
   | { type: 'setFaction'; faction: string | null }
   | { type: 'setStatus'; id: string; status: 'none' | 'planned' | 'researched' }
   | { type: 'movePlan'; id: string; direction: 'up' | 'down' }
+  | { type: 'replacePlan'; order: string[] }
   | { type: 'setSearch'; query: string }
   | { type: 'toggleColor'; color: TechColor }
-  | { type: 'setFilter'; filter: Exclude<keyof ActiveFilters, 'colors'>; value: boolean }
+  | { type: 'setFilter'; filter: Exclude<keyof ActiveFilters, 'colors' | 'status'>; value: boolean }
+  | { type: 'setStatusFilter'; status: ActiveFilters['status'] }
   | { type: 'clearFilters' }
   | { type: 'setTheme'; theme: ThemePreference }
-  | { type: 'toggleDescriptions' }
+  | { type: 'setViewMode'; viewMode: ViewMode }
+  | { type: 'setGoal'; id: string | null }
+  | { type: 'markFactionSetupPrompted'; factionId: string }
+  | { type: 'applyStartingTechnologies'; ids: string[]; factionId: string }
   | { type: 'selectTechnology'; id: string | null }
   | { type: 'clearPlanned' }
   | { type: 'clearProgress' }
+  | { type: 'resetPreferences' }
   | { type: 'resetAll' };
 
 const without = (ids: readonly string[], id: string) => ids.filter((candidate) => candidate !== id);
+const unique = (ids: readonly string[]) => [...new Set(ids)];
 
 export const appReducer = (state: AppState, action: Action): AppState => {
   switch (action.type) {
-    case 'setFaction':
-      return { ...state, selectedFaction: action.faction, selectedTechnologyId: null };
+    case 'setFaction': return { ...state, selectedFaction: action.faction, selectedTechnologyId: null, technologyGoalId: null };
     case 'setStatus': {
       const planned = without(state.plannedTechnologyIds, action.id);
       const order = without(state.plannedTechnologyOrder, action.id);
@@ -62,23 +68,21 @@ export const appReducer = (state: AppState, action: Action): AppState => {
       [order[index], order[target]] = [order[target], order[index]];
       return { ...state, plannedTechnologyOrder: order };
     }
+    case 'replacePlan': return { ...state, plannedTechnologyIds: unique(action.order), plannedTechnologyOrder: unique(action.order) };
     case 'setSearch': return { ...state, searchQuery: action.query };
-    case 'toggleColor': return {
-      ...state,
-      activeFilters: {
-        ...state.activeFilters,
-        colors: state.activeFilters.colors.includes(action.color)
-          ? state.activeFilters.colors.filter((color) => color !== action.color)
-          : [...state.activeFilters.colors, action.color],
-      },
-    };
+    case 'toggleColor': return { ...state, activeFilters: { ...state.activeFilters, colors: state.activeFilters.colors.includes(action.color) ? state.activeFilters.colors.filter((color) => color !== action.color) : [...state.activeFilters.colors, action.color] } };
     case 'setFilter': return { ...state, activeFilters: { ...state.activeFilters, [action.filter]: action.value } };
-    case 'clearFilters': return { ...state, activeFilters: defaultFilters, searchQuery: '' };
+    case 'setStatusFilter': return { ...state, activeFilters: { ...state.activeFilters, status: action.status } };
+    case 'clearFilters': return { ...state, activeFilters: defaultFilters(), searchQuery: '' };
     case 'setTheme': return { ...state, themePreference: action.theme };
-    case 'toggleDescriptions': return { ...state, descriptionVisibility: !state.descriptionVisibility };
+    case 'setViewMode': return { ...state, viewMode: action.viewMode };
+    case 'setGoal': return { ...state, technologyGoalId: action.id };
+    case 'markFactionSetupPrompted': return { ...state, factionSetupPromptedIds: unique([...state.factionSetupPromptedIds, action.factionId]) };
+    case 'applyStartingTechnologies': return { ...state, researchedTechnologyIds: unique([...state.researchedTechnologyIds, ...action.ids]), factionSetupPromptedIds: unique([...state.factionSetupPromptedIds, action.factionId]) };
     case 'selectTechnology': return { ...state, selectedTechnologyId: action.id };
     case 'clearPlanned': return { ...state, plannedTechnologyIds: [], plannedTechnologyOrder: [] };
-    case 'clearProgress': return { ...state, researchedTechnologyIds: [], plannedTechnologyIds: [], plannedTechnologyOrder: [] };
+    case 'clearProgress': return { ...state, researchedTechnologyIds: [], plannedTechnologyIds: [], plannedTechnologyOrder: [], technologyGoalId: null };
+    case 'resetPreferences': return { ...state, activeFilters: defaultFilters(), searchQuery: '', themePreference: 'system', viewMode: null };
     case 'resetAll': return defaultState();
   }
 };

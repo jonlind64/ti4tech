@@ -1,6 +1,8 @@
 import technologies from '../data/technologies.json';
 import { FACTIONS } from '../data/factions';
-import { isResearchable, missingPrerequisites, technologiesForFaction } from './technology';
+import { BASE_GAME_FACTIONS } from '../data/factions';
+import { filterCount, isResearchable, matchesTechnologyFilters, missingPrerequisites, technologiesForFaction } from './technology';
+import { defaultFilters } from '../state';
 import type { Technology } from '../types';
 
 const data = technologies as Technology[];
@@ -24,6 +26,23 @@ describe('Base Game data filtering', () => {
     const arborec = technologiesForFaction(data, 'arborec');
     expect(arborec.some((technology) => technology.faction === 'arborec')).toBe(true);
     expect(arborec.some((technology) => technology.faction === 'barony-of-letnev')).toBe(false);
+  });
+
+  it('has valid Base Game starting technologies and a Winnu choice', () => {
+    for (const faction of BASE_GAME_FACTIONS) {
+      for (const id of [...faction.startingTechnologyIds, ...(faction.startingTechnologyChoice?.technologyIds ?? [])]) {
+        expect(data.some((technology) => technology.id === id)).toBe(true);
+      }
+    }
+    const winnu = BASE_GAME_FACTIONS.find((faction) => faction.id === 'winnu')!;
+    expect(winnu.startingTechnologyChoice?.technologyIds).toEqual(['neural-motivator', 'antimass-deflectors', 'sarween-tools', 'plasma-scoring']);
+  });
+
+  it('combines faction and status filters, and reports the active filter count', () => {
+    const filters = { ...defaultFilters(), colors: ['blue' as const], status: 'locked' as const, showFactionTechnologies: false };
+    expect(matchesTechnologyFilters(tech('gravity-drive'), filters, 'gravity', 'locked', '')).toBe(true);
+    expect(matchesTechnologyFilters(tech('bioplasmosis'), filters, '', 'locked', 'The Arborec')).toBe(false);
+    expect(filterCount(filters, 'gravity')).toBe(4);
   });
 });
 

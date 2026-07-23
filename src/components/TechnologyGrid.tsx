@@ -1,58 +1,59 @@
+import { missingPrerequisites, technologyState } from '../lib/technology';
+import type { TechColor, Technology, ViewMode } from '../types';
 import { TechnologyCard } from './TechnologyCard';
-import { missingPrerequisites, isResearchable } from '../lib/technology';
-import type { TechStatus, Technology } from '../types';
 
 interface Props {
   technologies: Technology[];
   calculationTechnologies: Technology[];
   researchedIds: string[];
-  plannedIds: string[];
-  showDescription: boolean;
+  plannedOrder: string[];
+  viewMode: ViewMode;
   selectedId: string | null;
   relatedIds: Set<string>;
-  onStatusChange: (id: string, status: TechStatus) => void;
+  goalId: string | null;
+  mode?: 'overview' | 'faction';
+  onStatusChange: (id: string, status: 'none' | 'planned' | 'researched') => void;
+  onSetGoal: (id: string | null) => void;
   onInspect: (id: string) => void;
 }
 
-const sections = [
+type Section = {
+  id: 'blue' | 'green' | 'yellow' | 'red' | 'unit' | 'faction';
+  title: string;
+  description: string;
+};
+
+const sections: Section[] = [
   { id: 'blue', title: 'Blue', description: 'Mobility and navigation' },
   { id: 'green', title: 'Green', description: 'Biology and action efficiency' },
   { id: 'yellow', title: 'Yellow', description: 'Industry and economy' },
   { id: 'red', title: 'Red', description: 'Warfare and combat' },
   { id: 'unit', title: 'Unit Upgrades', description: 'Improved units' },
-  { id: 'faction', title: 'Faction Technologies', description: 'Faction-specific research' },
 ] as const;
 
 export function TechnologyGrid(props: Props) {
-  const group = (section: (typeof sections)[number]['id']) => props.technologies.filter((technology) =>
-    section === 'unit' ? technology.type === 'unit-upgrade' : section === 'faction' ? technology.type === 'faction' : technology.type === 'color' && technology.color === section,
-  );
-  return (
-    <div className="technology-sections">
-      {sections.map((section) => {
-        const technologies = group(section.id);
-        return <section className={`technology-section technology-section--${section.id}`} key={section.id} aria-labelledby={`${section.id}-heading`}>
-          <header className="section-heading"><div><p className="eyebrow">{section.description}</p><h2 id={`${section.id}-heading`}>{section.title}</h2></div><span>{technologies.length}</span></header>
-          <div className="technology-list">
-            {technologies.map((technology) => {
-              const status: TechStatus = props.researchedIds.includes(technology.id) ? 'researched' : props.plannedIds.includes(technology.id) ? 'planned' : 'none';
-              return <TechnologyCard
-                key={technology.id}
-                technology={technology}
-                status={status}
-                researchable={isResearchable(technology, props.calculationTechnologies, props.researchedIds)}
-                missing={missingPrerequisites(technology, props.calculationTechnologies, props.researchedIds)}
-                showDescription={props.showDescription}
-                selected={props.selectedId === technology.id}
-                related={props.relatedIds.has(technology.id)}
-                onStatusChange={(next) => props.onStatusChange(technology.id, next)}
-                onInspect={() => props.onInspect(technology.id)}
-              />;
-            })}
-            {!technologies.length && <p className="empty-state">No technologies match these filters.</p>}
-          </div>
-        </section>;
-      })}
-    </div>
-  );
+  const activeSections: Section[] = props.mode === 'faction'
+    ? [{ id: 'faction', title: 'Faction Technologies', description: 'Faction-specific research and unit upgrades' }]
+    : [...sections, ...(props.technologies.some((technology) => technology.faction) ? [{ id: 'faction' as const, title: 'Faction Technologies', description: 'Other factions — reference only' }] : [])];
+  const group = (section: Section['id']) => section === 'faction'
+    ? props.technologies.filter((technology) => Boolean(technology.faction))
+    : props.technologies.filter((technology) => section === 'unit' ? technology.type === 'unit-upgrade' : technology.type === 'color' && technology.color === section);
+  const unlockCandidates = (technology: Technology, missing: Partial<Record<TechColor, number>>) => props.calculationTechnologies.filter((candidate) => candidate.id !== technology.id && candidate.color && missing[candidate.color] && !props.researchedIds.includes(candidate.id));
+  return <div className="technology-sections">
+    {activeSections.map((section) => {
+      const technologies = group(section.id);
+      const headingId = `${props.mode === 'faction' ? 'selected' : 'overview'}-${section.id}-heading`;
+      return <section className={`technology-section technology-section--${section.id}`} key={section.id} aria-labelledby={headingId}>
+        <header className="section-heading"><div><p className="eyebrow">{section.description}</p><h2 id={headingId}>{section.title}</h2></div><span>{technologies.length}</span></header>
+        <div className="technology-list">
+          {technologies.map((technology) => {
+            const missing = missingPrerequisites(technology, props.calculationTechnologies, props.researchedIds);
+            const isAvailable = props.calculationTechnologies.some((candidate) => candidate.id === technology.id);
+            return <TechnologyCard key={technology.id} technology={technology} state={technologyState(technology, props.calculationTechnologies, props.researchedIds, props.plannedOrder)} planPosition={props.plannedOrder.indexOf(technology.id) + 1 || null} missing={missing} viewMode={props.viewMode} selected={props.selectedId === technology.id} related={props.relatedIds.has(technology.id)} isGoal={props.goalId === technology.id} available={isAvailable} availableTechnologies={props.technologies} unlockCandidates={unlockCandidates(technology, missing)} onStatusChange={(status) => props.onStatusChange(technology.id, status)} onSetGoal={() => props.onSetGoal(technology.id)} onClearGoal={() => props.onSetGoal(null)} onInspect={() => props.onInspect(technology.id)} />;
+          })}
+          {!technologies.length && <p className="empty-state">No technologies match these filters.</p>}
+        </div>
+      </section>;
+    })}
+  </div>;
 }

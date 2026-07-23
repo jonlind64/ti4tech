@@ -7,6 +7,7 @@
     "dev": "vite",
     "normalize:data": "node scripts/normalize-data.mjs",
     "validate:data": "node scripts/validate-data.mjs",
+    "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "npm run validate:data && tsc -b && vite build",
@@ -14,18 +15,23 @@
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
-    "vite": "latest",
     "react": "latest",
-    "react-dom": "latest"
+    "react-dom": "latest",
+    "vite": "latest"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@testing-library/jest-dom": "latest",
     "@testing-library/react": "latest",
     "@testing-library/user-event": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "eslint": "^10.7.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
     "jsdom": "latest",
     "typescript": "latest",
+    "typescript-eslint": "^8.65.0",
     "vitest": "latest"
   }
 }

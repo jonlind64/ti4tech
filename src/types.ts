@@ -2,6 +2,9 @@ export const TECH_COLORS = ['blue', 'green', 'yellow', 'red'] as const;
 export type TechColor = (typeof TECH_COLORS)[number];
 export type TechType = 'color' | 'faction' | 'unit-upgrade';
 export type ThemePreference = 'system' | 'light' | 'dark';
+export type ViewMode = 'compact' | 'detailed';
+export type TechnologyState = 'researched' | 'researchable' | 'planned' | 'locked';
+export type StatusFilter = 'all' | TechnologyState;
 
 export interface Technology {
   id: string;
@@ -18,9 +21,7 @@ export interface Technology {
 export interface ActiveFilters {
   colors: TechColor[];
   unitUpgradesOnly: boolean;
-  researchableOnly: boolean;
-  plannedOnly: boolean;
-  researchedOnly: boolean;
+  status: StatusFilter;
   showFactionTechnologies: boolean;
   showAllFactionTechnologies: boolean;
 }
@@ -33,8 +34,28 @@ export interface AppState {
   activeFilters: ActiveFilters;
   searchQuery: string;
   themePreference: ThemePreference;
-  descriptionVisibility: boolean;
+  viewMode: ViewMode | null;
+  technologyGoalId: string | null;
+  factionSetupPromptedIds: string[];
   selectedTechnologyId: string | null;
 }
 
-export type TechStatus = 'none' | 'planned' | 'researched';
+export interface FactionSetup {
+  id: string;
+  name: string;
+  startingTechnologyIds: string[];
+  startingTechnologyChoice?: { count: number; technologyIds: string[] };
+  factionTechnologyIds: string[];
+}
+
+export interface PlanStepValidation {
+  id: string;
+  index: number;
+  status: 'valid' | 'already-researched' | 'missing-prerequisites' | 'invalid-earlier-step' | 'unknown';
+  missing: Partial<Record<TechColor, number>>;
+}
+
+export interface GoalPath {
+  technologyIds: string[];
+  additionalResearches: number;
+}

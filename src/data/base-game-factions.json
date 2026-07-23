@@ -1,0 +1,19 @@
+[
+  { "id": "arborec", "name": "The Arborec", "startingTechnologyIds": ["magen-defense-grid"], "factionTechnologyIds": ["bioplasmosis", "letani-warrior-2"] },
+  { "id": "barony-of-letnev", "name": "The Barony of Letnev", "startingTechnologyIds": ["antimass-deflectors", "plasma-scoring"], "factionTechnologyIds": ["l4-disruptors", "non-euclidean-shielding"] },
+  { "id": "clan-of-saar", "name": "The Clan of Saar", "startingTechnologyIds": ["antimass-deflectors"], "factionTechnologyIds": ["chaos-mapping", "floating-factory-2"] },
+  { "id": "embers-of-muaat", "name": "The Embers of Muaat", "startingTechnologyIds": ["plasma-scoring"], "factionTechnologyIds": ["magmus-reactor", "prototype-war-sun-2"] },
+  { "id": "emirates-of-hacan", "name": "The Emirates of Hacan", "startingTechnologyIds": ["antimass-deflectors", "sarween-tools"], "factionTechnologyIds": ["production-biomes", "quantum-datahub-node"] },
+  { "id": "federation-of-sol", "name": "The Federation of Sol", "startingTechnologyIds": ["neural-motivator", "antimass-deflectors"], "factionTechnologyIds": ["advanced-carrier-2", "spec-ops-2"] },
+  { "id": "ghosts-of-creuss", "name": "The Ghosts of Creuss", "startingTechnologyIds": ["gravity-drive"], "factionTechnologyIds": ["dimensional-splicer", "wormhole-generator"] },
+  { "id": "l1z1x-mindnet", "name": "The L1Z1X Mindnet", "startingTechnologyIds": ["neural-motivator", "plasma-scoring"], "factionTechnologyIds": ["inheritance-systems", "super-dreadnought-2"] },
+  { "id": "mentak-coalition", "name": "The Mentak Coalition", "startingTechnologyIds": ["sarween-tools", "plasma-scoring"], "factionTechnologyIds": ["mirror-computing", "salvage-operations"] },
+  { "id": "naalu-collective", "name": "The Naalu Collective", "startingTechnologyIds": ["neural-motivator", "sarween-tools"], "factionTechnologyIds": ["hybrid-crystal-fighter-2", "neuroglaive"] },
+  { "id": "nekro-virus", "name": "The Nekro Virus", "startingTechnologyIds": ["dacxive-animators", "valefar-assimilator-x", "valefar-assimilator-y"], "factionTechnologyIds": ["valefar-assimilator-x", "valefar-assimilator-y"] },
+  { "id": "sardakk-norr", "name": "Sardakk N'orr", "startingTechnologyIds": [], "factionTechnologyIds": ["exotrireme-2", "valkyrie-particle-weave"] },
+  { "id": "universities-of-jol-nar", "name": "The Universities of Jol-Nar", "startingTechnologyIds": ["neural-motivator", "antimass-deflectors", "sarween-tools", "plasma-scoring"], "factionTechnologyIds": ["e-res-siphons", "spatial-conduit-cylinder"] },
+  { "id": "winnu", "name": "The Winnu", "startingTechnologyIds": [], "startingTechnologyChoice": { "count": 1, "technologyIds": ["neural-motivator", "antimass-deflectors", "sarween-tools", "plasma-scoring"] }, "factionTechnologyIds": ["hegemonic-trade-policy", "lazax-gate-folding"] },
+  { "id": "xxcha-kingdom", "name": "The Xxcha Kingdom", "startingTechnologyIds": ["graviton-laser-system"], "factionTechnologyIds": ["instinct-training", "nullification-field"] },
+  { "id": "yin-brotherhood", "name": "The Yin Brotherhood", "startingTechnologyIds": ["sarween-tools"], "factionTechnologyIds": ["impulse-core", "yin-spinner"] },
+  { "id": "yssaril-tribes", "name": "The Yssaril Tribes", "startingTechnologyIds": ["neural-motivator"], "factionTechnologyIds": ["mageon-implants", "transparasteel-plating"] }
+]
