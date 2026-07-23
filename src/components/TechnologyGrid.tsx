@@ -1,4 +1,4 @@
-import { missingPrerequisites, technologyState } from '../lib/technology';
+import { missingPrerequisites, sortTechnologiesByPrerequisites, technologyState } from '../lib/technology';
 import type { TechColor, Technology, ViewMode } from '../types';
 import { TechnologyCard } from './TechnologyCard';
 
@@ -41,7 +41,7 @@ export function TechnologyGrid(props: Props) {
   const unlockCandidates = (technology: Technology, missing: Partial<Record<TechColor, number>>) => props.calculationTechnologies.filter((candidate) => candidate.id !== technology.id && candidate.color && missing[candidate.color] && !props.researchedIds.includes(candidate.id));
   return <div className="technology-sections">
     {activeSections.map((section) => {
-      const technologies = group(section.id);
+      const technologies = sortTechnologiesByPrerequisites(group(section.id));
       const headingId = `${props.mode === 'faction' ? 'selected' : 'overview'}-${section.id}-heading`;
       return <section className={`technology-section technology-section--${section.id}`} key={section.id} aria-labelledby={headingId}>
         <header className="section-heading"><div><p className="eyebrow">{section.description}</p><h2 id={headingId}>{section.title}</h2></div><span>{technologies.length}</span></header>

@@ -13,6 +13,12 @@ export const prerequisiteCounts = (prerequisites: readonly TechColor[]) =>
     { blue: 0, green: 0, yellow: 0, red: 0 },
   );
 
+/** Returns a new, deterministic prerequisite progression: none, one, two, then three. */
+export const sortTechnologiesByPrerequisites = (technologies: readonly Technology[]) =>
+  [...technologies].sort(
+    (left, right) => left.prerequisites.length - right.prerequisites.length || left.name.localeCompare(right.name),
+  );
+
 export const researchedColorCounts = (technologies: readonly Technology[], researchedIds: readonly string[]) => {
   const selected = new Set(researchedIds);
   return technologies.reduce<Record<TechColor, number>>(

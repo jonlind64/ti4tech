@@ -1,7 +1,7 @@
 import technologies from '../data/technologies.json';
 import { FACTIONS } from '../data/factions';
 import { BASE_GAME_FACTIONS } from '../data/factions';
-import { filterCount, isResearchable, matchesTechnologyFilters, missingPrerequisites, technologiesForFaction } from './technology';
+import { filterCount, isResearchable, matchesTechnologyFilters, missingPrerequisites, sortTechnologiesByPrerequisites, technologiesForFaction } from './technology';
 import { defaultFilters } from '../state';
 import type { Technology } from '../types';
 
@@ -61,5 +61,15 @@ describe('prerequisite calculation', () => {
     const pds = tech('pds-2');
     expect(missingPrerequisites(pds, data, [])).toEqual({ yellow: 1, red: 1 });
     expect(isResearchable(pds, data, ['sarween-tools', 'plasma-scoring'])).toBe(true);
+  });
+
+  it('sorts each technology color by prerequisite progression', () => {
+    const redTechnologies = data.filter((technology) => technology.type === 'color' && technology.color === 'red' && !technology.faction);
+    expect(sortTechnologiesByPrerequisites(redTechnologies).map((technology) => technology.name)).toEqual([
+      'Plasma Scoring',
+      'Magen Defense Grid',
+      'Duranium Armor',
+      'Assault Cannon',
+    ]);
   });
 });
