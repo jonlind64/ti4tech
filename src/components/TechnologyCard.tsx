@@ -60,8 +60,8 @@ export function TechnologyCard({
         {technology.unit && <span>Unit: {technology.unit}</span>}
       </div>
       <p className="technology-card__description">{technology.description}</p>
-      {needsPrerequisites && <details className="unlock-details"><summary>How to unlock</summary><div>{unlockExplanation(missing).map((step) => <p key={step}>{step}</p>)}{unlockCandidates.length ? <p>Available contributors: {unlockCandidates.map((candidate) => candidate.name).join(', ')}.</p> : null}</div></details>}
-      <div className="related-technologies"><h4>Helps unlock</h4>{unlocks.length ? <ul>{unlocks.map((candidate) => <li key={candidate.id}>Contributes toward unlocking {candidate.name}.</li>)}</ul> : <p>No currently visible technology uses this as a colored prerequisite.</p>}</div>
+      {needsPrerequisites && <details className="unlock-details"><summary>How to unlock</summary><div>{unlockExplanation(missing).map((step) => <p key={step}>{step}</p>)}{unlockCandidates.length ? <><p>Available contributors:</p><ul>{unlockCandidates.map((candidate) => <li key={candidate.id}>{candidate.name}</li>)}</ul></> : null}</div></details>}
+      <details className="related-technologies"><summary>Helps unlock</summary>{unlocks.length ? <ul>{unlocks.map((candidate) => <li key={candidate.id}>{candidate.name}</li>)}</ul> : <p>No currently visible technology uses this as a colored prerequisite.</p>}</details>
     </>}
     {available ? <div className="technology-card__actions">
       {state === 'planned' ? <button className="button button--secondary" onClick={() => onStatusChange('none')}>Remove from plan</button> : <button className="button button--secondary" onClick={() => onStatusChange('planned')}>Add to plan</button>}
