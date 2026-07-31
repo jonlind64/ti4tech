@@ -26,6 +26,17 @@ describe('Tech Vector interactions', () => {
     expect(within(article('Magen Defense Grid')).queryByText('Already researched.')).not.toBeInTheDocument();
   });
 
+  it('renders the requested collapsible sections open by default', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.selectOptions(screen.getByLabelText('Faction'), 'arborec');
+    await user.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(screen.getByText('Faction Technologies', { selector: 'h2' }).closest('details')).toHaveAttribute('open');
+    expect(screen.getByText('Researchable Now', { selector: 'h2' }).closest('details')).toHaveAttribute('open');
+    expect(screen.getByText('Technology Overview', { selector: 'h2' }).closest('details')).toHaveAttribute('open');
+    expect(screen.getByText('Unit Upgrades', { selector: 'h2' }).closest('details')).toHaveAttribute('open');
+  });
+
   it('presents a faction starting-technology choice instead of choosing for the player', async () => {
     const user = userEvent.setup();
     render(<App />);
